@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F7F8F5">
+<title>PawCare — Pet Health & Vaccinations</title>
+<style>
+/* ==================================================
+   DESIGN TOKENS
+   ================================================== */
+:root{
+  --bg:#F7F8F5;
+  --card:#FFFFFF;
+  --border:#E5E7EB;
+  --radius:20px;
+  --radius-lg:24px;
+  --radius-sm:14px;
+
+  --ink:#111827;
+  --muted:#6B7280;
+  --muted-2:#9CA3AF;
+
+  --green:#5C8D73;
+  --green-ink:#3F6B52;
+  --green-bg:#EDF6EF;
+
+  --amber:#D99A35;
+  --amber-ink:#A9741F;
+  --amber-bg:#FBF3E4;
+
+  --red:#D96B67;
+  --red-ink:#B24B47;
+  --red-bg:#FBECEB;
+
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+
+  --shadow-sm:0 1px 2px rgba(17,24,39,.04);
+  --shadow:0 6px 22px rgba(17,24,39,.06);
+  --shadow-lg:0 20px 50px rgba(17,24,39,.18);
+  --t:150ms ease;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  font-weight:400;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+:focus-visible{outline:2.5px solid var(--green);outline-offset:2px;border-radius:10px}
+::selection{background:var(--green-bg)}
+
+/* ==================================================
+   LAYOUT SHELL
+   ================================================== */
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.main{flex:1;width:100%}
+.content{width:100%;max-width:660px;margin:0 auto;padding:16px 16px 104px}
+
+/* Sidebar (desktop only) */
+.sidebar{display:none}
+
+/* ==================================================
+   HEADER
+   ================================================== */
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 18px}
+.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--green-ink);text-transform:uppercase}
+.brand{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--green-ink);line-height:1.05}
+.page-title{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
+.page-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.head-actions{display:flex;gap:8px;align-items:center}
+
+.iconbtn{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--border);
+  color:var(--ink);transition:transform var(--t),background var(--t),border-color var(--t);
+  box-shadow:var(--shadow-sm);
+}
+.iconbtn:hover{background:#fafbfa;transform:translateY(-1px)}
+.iconbtn:active{transform:translateY(0)}
+.iconbtn.solid{background:var(--green);border-color:var(--green);color:#fff}
+.iconbtn.solid:hover{background:#527e67}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn.sm{width:38px;height:38px}
+.iconbtn.sm svg{width:17px;height:17px}
+.back-row{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.back-row .titles{flex:1}
+
+/* ==================================================
+   PET SELECTOR
+   ================================================== */
+.pet-selector{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pet-selector::-webkit-scrollbar{display:none}
+.pet-chip{
+  display:flex;align-items:center;gap:9px;flex:0 0 auto;
+  padding:7px 15px 7px 7px;border-radius:999px;
+  background:var(--card);border:1px solid var(--border);
+  transition:all var(--t);min-height:44px;
+}
+.pet-chip:hover{border-color:#d6dad4}
+.pet-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+.pet-chip .mono{width:30px;height:30px;font-size:13px;border-radius:50%}
+.pet-chip .cname{font-weight:600;font-size:14px;white-space:nowrap}
+.pet-chip .chk{display:none}
+.pet-chip.active .chk{display:block;width:16px;height:16px}
+.pet-chip.add{padding:7px 16px;color:var(--green-ink);font-weight:600;border-style:dashed}
+.pet-chip.add svg{width:16px;height:16px}
+
+/* Monogram avatar */
+.mono{
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:600;font-family:var(--serif);letter-spacing:.01em;
+  background:linear-gradient(150deg,#7aa88e,#527e67);position:relative;overflow:hidden;flex:0 0 auto;
+}
+.mono::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 78% 15%,rgba(255,255,255,.28),transparent 55%)}
+.mono span{position:relative;z-index:1}
+.mono.photo{background-size:cover;background-position:center;background-repeat:no-repeat}
+.mono.photo::after{display:none}
+
+/* Photo upload (pet form) */
+.photo-field{display:flex;align-items:center;gap:15px;padding:8px 0 20px}
+.photo-preview{width:74px;height:74px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#7aa88e,#527e67);color:#fff;font-family:var(--serif);font-size:29px;font-weight:600;
+  background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:var(--shadow-sm);overflow:hidden}
+.photo-actions{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.btn.sm{width:auto;padding:9px 14px;font-size:13px;border-radius:12px;box-shadow:none}
+.btn.sm svg{width:16px;height:16px}
+.photo-remove{font-size:12px;font-weight:600;color:var(--muted);padding:3px 4px}
+.photo-remove:hover{color:var(--red-ink)}
+
+/* ==================================================
+   CARDS
+   ================================================== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.section-label{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:22px 4px 12px;text-transform:uppercase}
+.section-label:first-of-type{margin-top:16px}
+
+/* Profile hero card (home) */
+.profile-card{display:flex;align-items:center;gap:16px;padding:18px}
+.profile-card .mono{width:64px;height:64px;font-size:26px}
+.pc-body{flex:1;min-width:0}
+.pc-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-name{font-size:19px;font-weight:600;font-family:var(--serif);letter-spacing:-.01em}
+.tag{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--green-bg);color:var(--green-ink)}
+.pc-breed{font-size:14px;color:var(--muted);margin-top:2px}
+.pc-meta{font-size:13px;color:var(--muted-2);margin-top:2px}
+
+/* Health ring */
+.ring{flex:0 0 auto}
+.ring-num{font-family:var(--sans);font-size:18px;font-weight:600;fill:var(--ink)}
+.ring-lbl{font-size:7px;font-weight:600;letter-spacing:.12em;fill:var(--muted-2)}
+
+/* Quick actions */
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  transition:transform var(--t),box-shadow var(--t),border-color var(--t);box-shadow:var(--shadow-sm);
+}
+.quick:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#d9ddd6}
+.quick .qi{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--green-bg);color:var(--green-ink)}
+.quick .qi svg{width:22px;height:22px}
+.quick .ql{font-size:13px;font-weight:600}
+
+/* Status summary */
+.status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{
+  border-radius:var(--radius);padding:16px 12px;border:1px solid var(--border);background:var(--card);
+  display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow-sm);
+}
+.stat .snum{font-size:26px;font-weight:600;line-height:1;font-family:var(--serif)}
+.stat .slab{font-size:13px;font-weight:600;margin-top:6px}
+.stat .ssub{font-size:11px;color:var(--muted-2)}
+.stat.green{background:var(--green-bg);border-color:#d6e8db}.stat.green .snum,.stat.green .slab{color:var(--green-ink)}
+.stat.amber{background:var(--amber-bg);border-color:#f0e0c2}.stat.amber .snum,.stat.amber .slab{color:var(--amber-ink)}
+.stat.red{background:var(--red-bg);border-color:#f2d2d0}.stat.red .snum,.stat.red .slab{color:var(--red-ink)}
+
+/* Upcoming card (home) */
+.upnext{padding:16px;display:flex;align-items:center;gap:14px;margin-top:12px}
+.upnext .datechip{flex:0 0 auto;width:54px;height:54px;border-radius:16px;background:var(--green-bg);color:var(--green-ink);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.datechip .d{font-size:19px;font-weight:600;line-height:1;font-family:var(--serif)}
+.datechip .mo{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.datechip.amber{background:var(--amber-bg);color:var(--amber-ink)}
+.datechip.red{background:var(--red-bg);color:var(--red-ink)}
+.upnext .u-body{flex:1;min-width:0}
+.upnext .u-k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.upnext .u-t{font-size:15px;font-weight:600;margin-top:1px}
+.upnext .u-s{font-size:13px;color:var(--muted);margin-top:1px}
+
+/* ==================================================
+   VACCINE CARDS
+   ================================================== */
+.tabs{display:flex;gap:8px;margin:2px 0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:9px 16px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:all var(--t);min-height:40px}
+.tab:hover{border-color:#d6dad4}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff}
+
+.vax-grid{display:flex;flex-direction:column;gap:12px}
+.vax{padding:16px 16px 6px;position:relative;transition:box-shadow var(--t),border-color var(--t)}
+.vax:hover{box-shadow:var(--shadow);border-color:#d9ddd6}
+.vax-top{display:flex;align-items:center;gap:11px}
+.vax-ico{width:38px;height:38px;border-radius:11px;background:var(--green-bg);color:var(--green-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.vax-ico svg{width:19px;height:19px}
+.vax-ico.amber{background:var(--amber-bg);color:var(--amber-ink)}
+.vax-ico.red{background:var(--red-bg);color:var(--red-ink)}
+.vax-name{font-size:16px;font-weight:600;flex:1;min-width:0}
+.badge{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.badge.green{background:var(--green-bg);color:var(--green-ink)}
+.badge.amber{background:var(--amber-bg);color:var(--amber-ink)}
+.badge.red{background:var(--red-bg);color:var(--red-ink)}
+.vax-rows{margin-top:12px;border-top:1px solid var(--border);padding-top:4px}
+.vrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px}
+.vrow .rk{color:var(--muted)}
+.vrow .rv{font-weight:600}
+.vrow .rv.amber{color:var(--amber-ink)}
+.vrow .rv.red{color:var(--red-ink)}
+.vax-notes{font-size:13px;color:var(--muted);padding:2px 0 12px;border-top:1px dashed var(--border);margin-top:2px;padding-top:10px}
+.vax-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px;opacity:0;transform:translateY(-2px);transition:opacity var(--t),transform var(--t)}
+.vax:hover .vax-actions,.vax:focus-within .vax-actions{opacity:1;transform:translateY(0)}
+.mini{width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all var(--t)}
+.mini:hover{color:var(--ink);border-color:#cfd3cc}
+.mini.danger:hover{color:var(--red-ink);border-color:#eecbc9;background:var(--red-bg)}
+.mini svg{width:16px;height:16px}
+@media (hover:none){.vax-actions{opacity:1;transform:none}}
+
+/* ==================================================
+   FLOATING ACTION BUTTON
+   ================================================== */
+.fab{
+  position:fixed;right:18px;bottom:88px;z-index:40;
+  width:58px;height:58px;border-radius:50%;
+  background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(92,141,115,.45);transition:transform var(--t),background var(--t);
+}
+.fab:hover{transform:translateY(-2px) scale(1.03);background:#527e67}
+.fab:active{transform:scale(.97)}
+.fab svg{width:26px;height:26px}
+
+/* ==================================================
+   BOTTOM NAV (mobile)
+   ================================================== */
+.bottomnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;align-items:stretch;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom,0));
+}
+.navitem{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;color:var(--muted-2);min-height:44px;justify-content:center;transition:color var(--t)}
+.navitem svg{width:22px;height:22px}
+.navitem .nl{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.navitem.active{color:var(--green-ink)}
+
+/* ==================================================
+   TIMELINE (health log)
+   ================================================== */
+.timeline{position:relative;padding-left:6px;margin-top:6px}
+.timeline::before{content:"";position:absolute;left:24px;top:10px;bottom:10px;width:2px;background:var(--border)}
+.tl-item{position:relative;display:flex;gap:16px;padding:6px 0 18px}
+.tl-dot{position:relative;z-index:1;flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+.tl-dot svg{width:18px;height:18px}
+.tl-dot.vaccination{color:var(--green-ink)}
+.tl-dot.vetvisit{color:#4a6fa5}
+.tl-dot.weight{color:var(--amber-ink)}
+.tl-dot.medication{color:var(--red-ink)}
+.tl-card{flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 15px;box-shadow:var(--shadow-sm)}
+.tl-k-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tl-k{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.tl-date{font-size:12px;color:var(--muted-2);white-space:nowrap}
+.tl-title{font-size:15px;font-weight:600;margin-top:3px}
+.tl-note{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* ==================================================
+   CALENDAR
+   ================================================== */
+.cal-card{padding:16px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-month{font-family:var(--serif);font-size:17px;font-weight:600}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{text-align:center;font-size:11px;font-weight:600;color:var(--muted-2);padding-bottom:6px}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;font-size:13px;font-weight:600;color:var(--ink);position:relative;transition:background var(--t)}
+.cal-day.empty{visibility:hidden}
+.cal-day.today{background:var(--ink);color:#fff}
+.cal-day .dueflag{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%}
+.cal-day.has-green .dueflag{background:var(--green)}
+.cal-day.has-amber .dueflag{background:var(--amber)}
+.cal-day.has-red .dueflag{background:var(--red)}
+.cal-day.has-green,.cal-day.has-amber,.cal-day.has-red{cursor:default}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.leg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.leg .dot{width:8px;height:8px;border-radius:50%}
+.leg .green{background:var(--green)}.leg .amber{background:var(--amber)}.leg .red{background:var(--red)}
+
+.appt{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px}
+.appt .datechip{width:52px;height:52px}
+
+/* ==================================================
+   PROFILE
+   ================================================== */
+.profile-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 16px 20px}
+.profile-hero .mono{width:96px;height:96px;font-size:40px;box-shadow:0 8px 24px rgba(92,141,115,.28);border:4px solid #fff}
+.ph-avatar-wrap{position:relative;display:inline-block}
+.ph-photo-btn{position:absolute;right:2px;bottom:2px;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:background var(--t),transform var(--t)}
+.ph-photo-btn:hover{background:#527e67;transform:scale(1.05)}
+.ph-photo-btn svg{width:16px;height:16px}
+.ph-remove{margin-top:12px;font-size:12px;font-weight:600;color:var(--muted)}
+.ph-remove:hover{color:var(--red-ink)}
+.ph-name{font-family:var(--serif);font-size:24px;font-weight:600;margin-top:14px}
+.ph-chip{margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.06em;padding:5px 12px;border-radius:999px;background:var(--red-bg);color:var(--red-ink)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 15px;box-shadow:var(--shadow-sm)}
+.detail .dk{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.detail .dv{display:block;font-size:15px;font-weight:600;margin-top:4px;word-break:break-word}
+.detail input,.detail select{width:100%;margin-top:5px;border:1px solid var(--border);border-radius:9px;padding:8px 9px;background:var(--bg)}
+.vetline{display:flex;align-items:center;gap:13px;padding:15px 16px}
+.vetline .vi{width:44px;height:44px;border-radius:12px;background:var(--green-bg);color:var(--green-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.vetline .vi svg{width:22px;height:22px}
+.vetline .vbody{flex:1;min-width:0}
+.vetline .vname{font-size:15px;font-weight:600}
+.vetline .vsub{font-size:13px;color:var(--muted)}
+.vet-edit input{width:100%;border:1px solid var(--border);border-radius:9px;padding:8px 9px;background:var(--bg);margin-top:6px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px;border-radius:16px;background:var(--green);color:#fff;font-weight:600;font-size:15px;transition:background var(--t),transform var(--t);box-shadow:0 6px 18px rgba(92,141,115,.28)}
+.btn:hover{background:#527e67}
+.btn:active{transform:scale(.99)}
+.btn svg{width:19px;height:19px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.btn.ghost:hover{background:#fafbfa}
+.btn.danger-ghost{background:transparent;color:var(--red-ink);box-shadow:none}
+.btn.danger-ghost:hover{background:var(--red-bg)}
+
+/* Edit / save bar */
+.editbar{display:flex;gap:12px;margin-top:16px}
+.editbar .btn{flex:1}
+
+/* ==================================================
+   EMPTY STATE
+   ================================================== */
+.empty{text-align:center;padding:44px 24px;background:var(--card);border:1px dashed var(--border);border-radius:var(--radius)}
+.empty .ei{width:60px;height:60px;border-radius:18px;background:var(--green-bg);color:var(--green-ink);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.empty .ei svg{width:28px;height:28px}
+.empty .et{font-size:16px;font-weight:600}
+.empty .es{font-size:14px;color:var(--muted);margin:6px 0 18px;max-width:280px;margin-left:auto;margin-right:auto}
+.empty .btn{max-width:260px;margin:0 auto}
+
+/* ==================================================
+   MODALS
+   ================================================== */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(17,24,39,.42);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity var(--t);padding:0}
+.overlay.show{opacity:1}
+.sheet{
+  width:100%;max-width:520px;background:var(--card);
+  border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  max-height:92vh;overflow-y:auto;transform:translateY(24px);transition:transform 220ms cubic-bezier(.22,1,.36,1);
+  box-shadow:var(--shadow-lg);padding:8px 20px calc(24px + env(safe-area-inset-bottom,0));
+}
+.overlay.show .sheet{transform:translateY(0)}
+.sheet-grip{width:38px;height:4px;border-radius:99px;background:#e2e5df;margin:10px auto 6px}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:6px 0 16px}
+.sheet-title{font-family:var(--serif);font-size:21px;font-weight:600}
+.sheet-sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.field label .opt{color:var(--muted-2);font-weight:400}
+.control{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:13px;background:var(--bg);transition:border-color var(--t),background var(--t)}
+.control:focus{outline:none;border-color:var(--green);background:#fff}
+select.control{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+.control-wrap{position:relative}
+.control-wrap .cal-ico{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted-2);pointer-events:none}
+.control-wrap .cal-ico svg{width:19px;height:19px}
+textarea.control{min-height:88px;resize:vertical;line-height:1.5}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sheet .btn{margin-top:6px}
+
+/* Confirm dialog */
+.overlay.center{align-items:center;padding:20px}
+.dialog{width:100%;max-width:360px;background:var(--card);border-radius:var(--radius-lg);padding:24px;text-align:center;transform:scale(.96);transition:transform 200ms cubic-bezier(.22,1,.36,1);box-shadow:var(--shadow-lg)}
+.overlay.show .dialog{transform:scale(1)}
+.dialog .di{width:52px;height:52px;border-radius:16px;background:var(--red-bg);color:var(--red-ink);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.dialog .di svg{width:26px;height:26px}
+.dialog .dt{font-size:18px;font-weight:600;font-family:var(--serif)}
+.dialog .ds{font-size:14px;color:var(--muted);margin:8px 0 20px}
+.dialog-actions{display:flex;gap:10px}
+.dialog-actions .btn{flex:1;padding:13px}
+.btn.solid-danger{background:var(--red);box-shadow:0 6px 18px rgba(217,107,103,.3)}
+.btn.solid-danger:hover{background:#c85b57}
+
+/* Toast */
+.toast-wrap{position:fixed;left:0;right:0;bottom:96px;z-index:200;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;animation:toastIn 250ms cubic-bezier(.22,1,.36,1)}
+.toast svg{width:17px;height:17px;color:#9fd3b5}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ==================================================
+   DESKTOP
+   ================================================== */
+@media (min-width:900px){
+  .shell{flex-direction:row}
+  .sidebar{
+    display:flex;flex-direction:column;width:264px;position:fixed;top:0;bottom:0;left:0;z-index:20;
+    background:var(--card);border-right:1px solid var(--border);padding:26px 20px;
+  }
+  .sb-brand{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--green-ink);letter-spacing:-.02em;display:flex;align-items:center;gap:10px;padding:0 8px 4px}
+  .sb-brand .logo{width:34px;height:34px;border-radius:11px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
+  .sb-brand .logo svg{width:20px;height:20px}
+  .sb-tag{font-size:12px;color:var(--muted-2);padding:0 8px 22px}
+  .sb-nav{display:flex;flex-direction:column;gap:4px}
+  .sb-item{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:13px;color:var(--muted);font-weight:600;font-size:14px;transition:all var(--t)}
+  .sb-item svg{width:20px;height:20px}
+  .sb-item:hover{background:var(--bg);color:var(--ink)}
+  .sb-item.active{background:var(--green-bg);color:var(--green-ink)}
+  .sb-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+  .sb-pet{display:flex;align-items:center;gap:11px;padding:8px}
+  .sb-pet .mono{width:40px;height:40px;font-size:16px}
+  .sb-pet .n{font-weight:600;font-size:14px}
+  .sb-pet .s{font-size:12px;color:var(--muted-2)}
+
+  .main{margin-left:264px}
+  .content{max-width:1080px;padding:32px 40px 48px}
+  .bottomnav{display:none}
+  .fab{display:none}
+
+  .quick-grid{grid-template-columns:repeat(3,1fr)}
+  .vax-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .detail-grid{grid-template-columns:repeat(3,1fr)}
+  .home-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:24px}
+  .home-cols>div{min-width:0}
+  .home-cols .section-label{margin-top:0}
+  .profile-hero .mono{width:110px;height:110px;font-size:46px}
+  .overlay{align-items:center;padding:24px}
+  .sheet{border-radius:var(--radius-lg);max-height:88vh}
+  .sheet-grip{display:none}
+  .page-desk-head{margin-bottom:22px}
+}
+@media (min-width:900px){ .mobile-only{display:none} }
+@media (max-width:899px){ .desktop-only{display:none} }
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation"></aside>
+
+  <div class="main">
+    <div class="content" id="content" role="main"></div>
+  </div>
+
+  <!-- BOTTOM NAV (mobile) -->
+  <nav class="bottomnav mobile-only" id="bottomnav" aria-label="Primary navigation"></nav>
+</div>
+
+<button class="fab mobile-only" id="fab" data-act="addvax" aria-label="Add vaccine record"></button>
+
+<div id="modalRoot"></div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ==================================================
+   ICONS (inline SVG)
+   ================================================== */
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+  syringe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3a2.4 2.4 0 0 1-1.7.7H4l-1 1"/><path d="m9 11 3 3"/><path d="M14.5 4.5 19 9"/><path d="m6 16 2 2"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 6-2.5 8-2.5 8h17S18 14 18 8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 5 5L15.5 16l4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.7 2 2 0 0 1 5 4.5"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  paw:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="10" r="2.1"/><circle cx="18" cy="10" r="2.1"/><circle cx="9.3" cy="6" r="2.1"/><circle cx="14.7" cy="6" r="2.1"/><path d="M12 12c-2.8 0-5 2-5 4.3 0 1.6 1.2 2.7 2.8 2.7.9 0 1.5-.4 2.2-.4s1.3.4 2.2.4c1.6 0 2.8-1.1 2.8-2.7C17 14 14.8 12 12 12Z"/></svg>',
+  weight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 12V9"/></svg>',
+  steth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v6a4 4 0 0 0 8 0V3"/><path d="M9 15v1a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="12" r="2"/></svg>',
+  pill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M8.5 8.5 15.5 15.5"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12 6.5 7A2 2 0 0 1 8.4 5.6h7.2A2 2 0 0 1 17.5 7L19 12"/><path d="M4 12h16v5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1H7.5v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M7 15h.01M17 15h.01"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-8.4A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5.6C19 15.6 12 20 12 20Z"/></svg>',
+  sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.5L9 4h6l1.5 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3.4"/></svg>',
+};
+
+/* ==================================================
+   UTILITIES
+   ================================================== */
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const uid = ()=>'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MON_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW = ['S','M','T','W','T','F','S'];
+
+function toISO(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseISO(s){ if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function today(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d,n){ const x=new Date(d); x.setMonth(x.getMonth()+n); return x; }
+function diffDays(a,b){ return Math.round((a-b)/86400000); }
+function fmt(iso){ const d=parseISO(iso); if(!d) return '—'; return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); }
+
+function calcStatus(v){
+  const due = parseISO(v.nextDueDate);
+  if(!due) return {key:'green',label:'Current',days:999};
+  const days = diffDays(due, today());
+  if(days < 0)  return {key:'red',   label:'Overdue',  days};
+  if(days <= 30) return {key:'amber', label:'Due Soon', days};
+  return {key:'green', label:'Current', days};
+}
+
+function calcAge(birthISO){
+  const b = parseISO(birthISO); if(!b) return '—';
+  const n = today();
+  let years = n.getFullYear()-b.getFullYear();
+  let months = n.getMonth()-b.getMonth();
+  if(n.getDate() < b.getDate()) months--;
+  if(months < 0){ years--; months += 12; }
+  if(years <= 0) return months+' Month'+(months===1?'':'s');
+  return years+' Year'+(years===1?'':'s');
+}
+
+// Vaccination coverage: share of records that are currently up to date.
+// Fully derived from real status — nothing invented.
+function coverage(pet){
+  const vs = pet.vaccines||[];
+  if(!vs.length) return null;
+  const upToDate = vs.filter(v=>calcStatus(v).key==='green').length;
+  return Math.round(upToDate / vs.length * 100);
+}
+
+function statusCounts(pet){
+  const c = {green:0,amber:0,red:0};
+  (pet.vaccines||[]).forEach(v=>{ c[calcStatus(v).key]++; });
+  return c;
+}
+
+/* ==================================================
+   STATE + STORAGE
+   ================================================== */
+const STORE_KEY = 'pawcare.v2';
+let state = {
+  pets: [],
+  activePetId: null,
+  view: 'home',
+  vaccineFilter: 'all',
+  logFilter: 'all',
+  calMonth: today(),
+  editingProfile: false,
+};
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const data = JSON.parse(raw);
+      if(data && Array.isArray(data.pets)){
+        state.pets = data.pets;
+        state.activePetId = (data.activePetId && data.pets.some(p=>p.id===data.activePetId))
+          ? data.activePetId : (data.pets[0] ? data.pets[0].id : null);
+        return;
+      }
+    }
+  }catch(e){ /* start clean */ }
+  // No stored data: begin empty. The user adds their own pet.
+  state.pets = [];
+  state.activePetId = null;
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({ pets: state.pets, activePetId: state.activePetId }));
+  }catch(e){ /* storage may be blocked; app still works in-memory */ }
+}
+
+const activePet = ()=> state.pets.find(p=>p.id===state.activePetId) || state.pets[0];
+
+/* ==================================================
+   VACCINE PRESETS
+   ================================================== */
+const VAX_PRESETS = [
+  {name:'Rabies (1 Year)',months:12},
+  {name:'Rabies (3 Year)',months:36},
+  {name:'DHPP Booster',months:12},
+  {name:'Bordetella',months:12},
+  {name:'Leptospirosis',months:12},
+  {name:'Canine Influenza',months:12},
+  {name:'Lyme Disease',months:12},
+  {name:'FVRCP (Cat)',months:12},
+  {name:'Feline Leukemia',months:12},
+  {name:'Custom Vaccine',months:12},
+];
+
+/* ==================================================
+   SMALL RENDER HELPERS
+   ================================================== */
+function mono(pet, size, fontsize){
+  if(pet && pet.photo){
+    return `<div class="mono photo" style="width:${size}px;height:${size}px;background-image:url('${pet.photo}')" aria-hidden="true"></div>`;
+  }
+  return `<div class="mono" style="width:${size}px;height:${size}px;font-size:${fontsize}px" aria-hidden="true"><span>${esc(((pet&&pet.name&&pet.name[0])||'?')).toUpperCase()}</span></div>`;
+}
+function ring(pct){
+  const r=26, c=2*Math.PI*r;
+  const val = pct==null?0:pct;
+  const off = c*(1-val/100);
+  const col = pct==null?'#C9CEC6' : val>=100?'var(--green)' : val>=50?'var(--amber)' : 'var(--red)';
+  const label = pct==null?'No vaccines recorded yet':'Vaccination coverage '+pct+' percent';
+  return `<svg width="66" height="66" viewBox="0 0 66 66" class="ring" role="img" aria-label="${label}">
+    <circle cx="33" cy="33" r="26" fill="none" stroke="#EAEEE8" stroke-width="6"/>
+    <circle cx="33" cy="33" r="26" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 33 33)"/>
+    <text x="33" y="34" text-anchor="middle" class="ring-num">${pct==null?'—':pct}</text>
+    <text x="33" y="46" text-anchor="middle" class="ring-lbl">PROTECTED</text>
+  </svg>`;
+}
+function toast(msg){
+  const w = $('#toastWrap');
+  const t = document.createElement('div');
+  t.className='toast';
+  t.innerHTML = I.check + '<span>'+esc(msg)+'</span>';
+  w.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(10px)'; }, 2000);
+  setTimeout(()=> t.remove(), 2350);
+}
+
+/* ==================================================
+   NAV (sidebar + bottom nav)
+   ================================================== */
+const NAV = [
+  {view:'home',     label:'Home',     icon:I.home},
+  {view:'vaccines', label:'Vaccines', icon:I.syringe},
+  {view:'calendar', label:'Calendar', icon:I.calendar},
+  {view:'log',      label:'Health Log', icon:I.heart, sidebarOnly:true},
+  {view:'profile',  label:'Profile',  icon:I.user},
+];
+
+function renderSidebar(){
+  const pet = activePet();
+  $('#sidebar').innerHTML = `
+    <div class="sb-brand"><span class="logo">${I.paw}</span>PawCare</div>
+    <div class="sb-tag">Pet health, kept simple.</div>
+    <nav class="sb-nav">
+      ${NAV.map(n=>`
+        <button class="sb-item ${state.view===n.view?'active':''}" data-act="nav" data-view="${n.view}">
+          ${n.icon}<span>${n.label}</span>
+        </button>`).join('')}
+    </nav>
+    <div class="sb-foot">
+      ${pet?`<div class="sb-pet">${mono(pet,40,16)}<div><div class="n">${esc(pet.name)}</div><div class="s">${esc(pet.breed)}</div></div></div>`:''}
+    </div>`;
+}
+
+function renderBottomNav(){
+  const items = NAV.filter(n=>!n.sidebarOnly);
+  $('#bottomnav').innerHTML = items.map(n=>`
+    <button class="navitem ${state.view===n.view?'active':''}" data-act="nav" data-view="${n.view}" aria-label="${n.label}" ${state.view===n.view?'aria-current="page"':''}>
+      ${n.icon}<span class="nl">${n.label}</span>
+    </button>`).join('');
+}
+
+/* ==================================================
+   VIEW: HOME
+   ================================================== */
+function renderHome(){
+  const pet = activePet();
+  const hour = new Date().getHours();
+  const greet = hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+
+  const header = `
+    <div class="pagehead">
+      <div>
+        <div class="eyebrow">${greet}</div>
+        <div class="brand">PawCare</div>
+      </div>
+      <div class="head-actions">
+        <button class="iconbtn" data-act="bell" aria-label="Notifications">${I.bell}</button>
+      </div>
+    </div>`;
+
+  const selector = renderPetSelector();
+
+  const c = statusCounts(pet);
+  const cover = coverage(pet);
+
+  const profileCard = `
+    <div class="card profile-card">
+      ${mono(pet,64,26)}
+      <div class="pc-body">
+        <div class="pc-name-row">
+          <span class="pc-name">${esc(pet.name)}</span>
+          <span class="tag">${esc(pet.sex||'Pet')}</span>
+        </div>
+        <div class="pc-breed">${esc(pet.breed||pet.species)}</div>
+        <div class="pc-meta">${calcAge(pet.birthDate)}${pet.weight?' &middot; '+esc(pet.weight)+' kg':''}</div>
+      </div>
+      ${ring(cover)}
+    </div>`;
+
+  const quick = `
+    <div class="section-label">Quick Actions</div>
+    <div class="quick-grid">
+      <button class="quick" data-act="addvax"><span class="qi">${I.syringe}</span><span class="ql">Add Vaccine</span></button>
+      <button class="quick" data-act="bookvet"><span class="qi">${I.car}</span><span class="ql">Book Vet</span></button>
+      <button class="quick" data-act="nav" data-view="log"><span class="qi">${I.heart}</span><span class="ql">Health Log</span></button>
+    </div>`;
+
+  const status = `
+    <div class="section-label">Vaccination Status</div>
+    <div class="status-grid">
+      <div class="stat green"><span class="snum">${c.green}</span><span class="slab">Up to date</span><span class="ssub">Protected</span></div>
+      <div class="stat amber"><span class="snum">${c.amber}</span><span class="slab">Due soon</span><span class="ssub">Next 30 days</span></div>
+      <div class="stat red"><span class="snum">${c.red}</span><span class="slab">Overdue</span><span class="ssub">Needs attention</span></div>
+    </div>`;
+
+  // upcoming vaccine
+  const upcoming = [...(pet.vaccines||[])]
+    .filter(v=>v.nextDueDate)
+    .sort((a,b)=> parseISO(a.nextDueDate)-parseISO(b.nextDueDate));
+  const overdue = upcoming.filter(v=>calcStatus(v).key==='red');
+  const next = overdue[0] || upcoming.find(v=>diffDays(parseISO(v.nextDueDate),today())>=0) || upcoming[0];
+  let upnext = '';
+  if(next){
+    const st = calcStatus(next);
+    const d = parseISO(next.nextDueDate);
+    const rel = st.days<0 ? Math.abs(st.days)+' days overdue' : st.days===0?'Due today' : 'In '+st.days+' days';
+    upnext = `
+      <div class="section-label">Next Vaccination</div>
+      <button class="card upnext" data-act="nav" data-view="vaccines" style="width:100%;text-align:left">
+        <span class="datechip ${st.key}"><span class="d">${d.getDate()}</span><span class="mo">${MON[d.getMonth()]}</span></span>
+        <span class="u-body">
+          <span class="u-k">${esc(st.label)}</span>
+          <span class="u-t">${esc(next.name)}</span>
+          <span class="u-s">${rel} &middot; ${esc(next.vetName||pet.vetName||'')}</span>
+        </span>
+      </button>`;
+  }
+
+  return header + selector + profileCard + `
+    <div class="home-cols">
+      <div>${status}</div>
+      <div>${quick}</div>
+    </div>` + upnext;
+}
+
+function renderPetSelector(){
+  return `<div class="pet-selector" role="tablist" aria-label="Select pet">
+    ${state.pets.map(p=>`
+      <button class="pet-chip ${p.id===state.activePetId?'active':''}" data-act="pet" data-id="${p.id}" role="tab" ${p.id===state.activePetId?'aria-selected="true"':''}>
+        ${mono(p,30,13)}<span class="cname">${esc(p.name)}</span><span class="chk">${I.check}</span>
+      </button>`).join('')}
+    <button class="pet-chip add" data-act="addpet" aria-label="Add a new pet">${I.plus}<span>Add pet</span></button>
+  </div>`;
+}
+
+/* ==================================================
+   VIEW: VACCINES
+   ================================================== */
+function renderVaccines(){
+  const pet = activePet();
+  const all = pet.vaccines||[];
+  const f = state.vaccineFilter;
+  let list = all;
+  if(f==='current')  list = all.filter(v=>calcStatus(v).key==='green');
+  if(f==='duesoon')  list = all.filter(v=>['amber','red'].includes(calcStatus(v).key));
+
+  const header = `
+    <div class="pagehead">
+      <div class="titles">
+        <div class="page-title">Vaccine Records</div>
+        <div class="page-sub">${esc(pet.name)}'s immunization history</div>
+      </div>
+      <button class="iconbtn" data-act="bell" aria-label="Filter options">${I.sliders}</button>
+    </div>`;
+
+  const tabs = `
+    <div class="tabs" role="tablist" aria-label="Filter vaccines">
+      <button class="tab ${f==='all'?'active':''}" data-act="vfilter" data-f="all" role="tab">All (${all.length})</button>
+      <button class="tab ${f==='current'?'active':''}" data-act="vfilter" data-f="current" role="tab">Current</button>
+      <button class="tab ${f==='duesoon'?'active':''}" data-act="vfilter" data-f="duesoon" role="tab">Due Soon</button>
+    </div>`;
+
+  let body;
+  if(!all.length){
+    body = emptyState(I.syringe,'No vaccines yet','Add your first immunization record to start tracking '+esc(pet.name)+'\u2019s protection.','addvax','Add Vaccine');
+  } else if(!list.length){
+    body = emptyState(I.check,'Nothing here','No vaccines match this filter right now.',null);
+  } else {
+    body = `<div class="vax-grid">${list.map(vaxCard).join('')}</div>`;
+  }
+  return header + tabs + body;
+}
+
+function vaxCard(v){
+  const st = calcStatus(v);
+  return `
+  <article class="card vax" tabindex="0">
+    <div class="vax-actions">
+      <button class="mini" data-act="editvax" data-id="${v.id}" aria-label="Edit ${esc(v.name)}">${I.edit}</button>
+      <button class="mini danger" data-act="delvax" data-id="${v.id}" aria-label="Delete ${esc(v.name)}">${I.trash}</button>
+    </div>
+    <div class="vax-top">
+      <span class="vax-ico ${st.key}">${I.syringe}</span>
+      <span class="vax-name">${esc(v.name)}</span>
+      <span class="badge ${st.key}">${esc(st.label)}</span>
+    </div>
+    <div class="vax-rows">
+      <div class="vrow"><span class="rk">Administered</span><span class="rv">${fmt(v.dateGiven)}</span></div>
+      <div class="vrow"><span class="rk">Next due</span><span class="rv ${st.key!=='green'?st.key:''}">${fmt(v.nextDueDate)}</span></div>
+      <div class="vrow"><span class="rk">Administering vet</span><span class="rv">${esc(v.vetName||'—')}</span></div>
+    </div>
+    ${v.notes?`<div class="vax-notes">${esc(v.notes)}</div>`:''}
+  </article>`;
+}
+
+/* ==================================================
+   VIEW: CALENDAR / APPOINTMENTS
+   ================================================== */
+function renderCalendar(){
+  const pet = activePet();
+  const m = state.calMonth;
+  const y = m.getFullYear(), mo = m.getMonth();
+  const first = new Date(y,mo,1);
+  const startDow = first.getDay();
+  const daysIn = new Date(y,mo+1,0).getDate();
+  const tISO = toISO(today());
+
+  // map day -> best status
+  const dueMap = {};
+  (pet.vaccines||[]).forEach(v=>{
+    const d = parseISO(v.nextDueDate);
+    if(d && d.getFullYear()===y && d.getMonth()===mo){
+      const k = calcStatus(v).key;
+      const rank = {red:3,amber:2,green:1};
+      if(!dueMap[d.getDate()] || rank[k] > rank[dueMap[d.getDate()]]) dueMap[d.getDate()] = k;
+    }
+  });
+
+  let cells='';
+  for(let i=0;i<startDow;i++) cells += `<div class="cal-day empty"></div>`;
+  for(let d=1; d<=daysIn; d++){
+    const iso = toISO(new Date(y,mo,d));
+    const isToday = iso===tISO;
+    const has = dueMap[d];
+    cells += `<div class="cal-day ${isToday?'today':''} ${has?'has-'+has:''}" ${has?`aria-label="Vaccine due ${MON[mo]} ${d}"`:''}>
+      ${d}${has?'<span class="dueflag"></span>':''}
+    </div>`;
+  }
+
+  const header = `
+    <div class="pagehead">
+      <div class="titles">
+        <div class="page-title">Appointments</div>
+        <div class="page-sub">Schedule &amp; due dates</div>
+      </div>
+      <button class="iconbtn solid" data-act="addvax" aria-label="Add appointment">${I.plus}</button>
+    </div>`;
+
+  const cal = `
+    <div class="card cal-card">
+      <div class="cal-head">
+        <button class="iconbtn sm" data-act="calnav" data-dir="-1" aria-label="Previous month">${I.chevL}</button>
+        <div class="cal-month">${MON_FULL[mo]} ${y}</div>
+        <button class="iconbtn sm" data-act="calnav" data-dir="1" aria-label="Next month">${I.chevR}</button>
+      </div>
+      <div class="cal-grid">
+        ${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+        ${cells}
+      </div>
+      <div class="cal-legend">
+        <span class="leg"><span class="dot green"></span>Current</span>
+        <span class="leg"><span class="dot amber"></span>Due soon</span>
+        <span class="leg"><span class="dot red"></span>Overdue</span>
+      </div>
+    </div>`;
+
+  const upcoming = [...(pet.vaccines||[])]
+    .filter(v=>v.nextDueDate)
+    .sort((a,b)=> parseISO(a.nextDueDate)-parseISO(b.nextDueDate));
+
+  let list;
+  if(!upcoming.length){
+    list = emptyState(I.calendar,'No appointments','Add a vaccine to schedule its next due date.','addvax','Add Vaccine');
+  } else {
+    list = upcoming.map(v=>{
+      const st = calcStatus(v);
+      const d = parseISO(v.nextDueDate);
+      const rel = st.days<0?Math.abs(st.days)+' days overdue':st.days===0?'Due today':'In '+st.days+' days';
+      return `
+      <button class="card appt" data-act="editvax" data-id="${v.id}" style="width:100%;text-align:left">
+        <span class="datechip ${st.key}"><span class="d">${d.getDate()}</span><span class="mo">${MON[d.getMonth()]}</span></span>
+        <span class="u-body">
+          <span class="u-k">${esc(st.label)} &middot; ${rel}</span>
+          <span class="u-t">${esc(v.name)} due</span>
+          <span class="u-s">${esc(v.vetName||pet.vetName||'')}</span>
+        </span>
+      </button>`;
+    }).join('');
+  }
+
+  return header + cal + `<div class="section-label">Upcoming</div>` + list;
+}
+
+/* ==================================================
+   VIEW: HEALTH LOG (timeline)
+   ================================================== */
+function timelineEvents(pet){
+  const evs = [];
+  (pet.vaccines||[]).forEach(v=> evs.push({
+    type:'vaccination', title:v.name+' Administered',
+    note:[v.vetName, v.lot?('Lot #'+v.lot):''].filter(Boolean).join(' \u00b7 '),
+    date:v.dateGiven,
+  }));
+  (pet.logs||[]).forEach(l=> evs.push({...l}));
+  return evs.filter(e=>e.date).sort((a,b)=> parseISO(b.date)-parseISO(a.date));
+}
+const LOG_META = {
+  vaccination:{k:'Vaccination',icon:I.syringe},
+  vetvisit:{k:'Vet Visit',icon:I.steth},
+  weight:{k:'Weight Log',icon:I.weight},
+  medication:{k:'Medication',icon:I.pill},
+};
+
+function renderLog(){
+  const pet = activePet();
+  const f = state.logFilter;
+  let evs = timelineEvents(pet);
+  if(f==='vaccines') evs = evs.filter(e=>e.type==='vaccination');
+  if(f==='vetvisits') evs = evs.filter(e=>e.type==='vetvisit');
+
+  const header = `
+    <div class="back-row">
+      <button class="iconbtn sm mobile-only" data-act="nav" data-view="home" aria-label="Back to home">${I.back}</button>
+      <div class="titles">
+        <div class="page-title">Health Log</div>
+        <div class="page-sub">${esc(pet.name)}'s timeline</div>
+      </div>
+      <button class="iconbtn solid" data-act="addlog" aria-label="Add log entry">${I.plus}</button>
+    </div>`;
+
+  const tabs = `
+    <div class="tabs" role="tablist" aria-label="Filter log">
+      <button class="tab ${f==='all'?'active':''}" data-act="lfilter" data-f="all" role="tab">All Logs</button>
+      <button class="tab ${f==='vaccines'?'active':''}" data-act="lfilter" data-f="vaccines" role="tab">Vaccines</button>
+      <button class="tab ${f==='vetvisits'?'active':''}" data-act="lfilter" data-f="vetvisits" role="tab">Vet Visits</button>
+    </div>`;
+
+  let body;
+  if(!evs.length){
+    body = emptyState(I.heart,'No entries yet','Log a checkup, weight, or treatment to build '+esc(pet.name)+'\u2019s health timeline.','addlog','Add Entry');
+  } else {
+    body = `<div class="timeline">${evs.map(e=>{
+      const m = LOG_META[e.type]||LOG_META.vaccination;
+      return `<div class="tl-item">
+        <span class="tl-dot ${e.type}">${m.icon}</span>
+        <div class="tl-card">
+          <div class="tl-k-row"><span class="tl-k">${m.k}</span><span class="tl-date">${fmt(e.date)}</span></div>
+          <div class="tl-title">${esc(e.title)}</div>
+          ${e.note?`<div class="tl-note">${esc(e.note)}</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+  return header + tabs + body;
+}
+
+/* ==================================================
+   VIEW: PROFILE
+   ================================================== */
+function renderProfile(){
+  const pet = activePet();
+  const editing = state.editingProfile;
+
+  const header = `
+    <div class="pagehead">
+      <div class="titles">
+        <div class="page-title">${esc(pet.name)}'s Profile</div>
+        <div class="page-sub">All about your companion</div>
+      </div>
+      <button class="iconbtn ${editing?'solid':''}" data-act="editprofile" aria-label="${editing?'Editing':'Edit profile'}">${I.edit}</button>
+    </div>`;
+
+  const effPhoto = profilePhotoEdit!==null ? profilePhotoEdit : pet.photo;
+  const hero = `
+    <div class="profile-hero">
+      <div class="ph-avatar-wrap">
+        ${mono({name:pet.name, photo:effPhoto}, 96, 40)}
+        ${editing?`<button class="ph-photo-btn" data-act="editphoto" aria-label="Change photo">${I.camera}</button>
+          <input type="file" id="profilePhotoInput" accept="image/*" hidden>`:''}
+      </div>
+      ${editing && effPhoto ? `<button class="ph-remove" data-act="removephoto">Remove photo</button>` : ''}
+      <div class="ph-name">${esc(pet.name)}</div>
+      ${pet.microchipId?`<div class="ph-chip">CHIP ID: #${esc(pet.microchipId)}</div>`:''}
+    </div>`;
+
+  const det = (k, key, val, opts) => {
+    if(editing){
+      if(opts){
+        return `<div class="detail"><span class="dk">${k}</span>
+          <select class="control" data-pf="${key}">${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select></div>`;
+      }
+      const type = key==='birthDate'?'date':'text';
+      return `<div class="detail"><span class="dk">${k}</span>
+        <input class="control" data-pf="${key}" type="${type}" value="${esc(val)}"></div>`;
+    }
+    return `<div class="detail"><span class="dk">${k}</span><span class="dv">${esc(val||'—')}</span></div>`;
+  };
+
+  const details = `
+    <div class="section-label">Pet Details</div>
+    <div class="detail-grid">
+      ${det('Species','species', pet.species, ['Dog','Cat','Rabbit','Bird','Other'])}
+      ${det('Breed','breed', pet.breed)}
+      ${det('Birth Date','birthDate', editing?pet.birthDate:fmt(pet.birthDate))}
+      ${det('Weight (kg)','weight', pet.weight)}
+      ${det('Sex','sex', pet.sex, ['Male','Female'])}
+      ${det('Coat Color','coatColor', pet.coatColor)}
+      ${det('Microchip','microchipId', pet.microchipId)}
+    </div>`;
+
+  let vet;
+  if(editing){
+    vet = `
+      <div class="section-label">Primary Veterinarian</div>
+      <div class="card" style="padding:15px 16px" >
+        <div class="vet-edit">
+          <label class="dk" style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)">Vet name</label>
+          <input class="control" data-pf="vetName" value="${esc(pet.vetName)}" style="margin-bottom:10px">
+          <label class="dk" style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)">Clinic</label>
+          <input class="control" data-pf="vetClinic" value="${esc(pet.vetClinic||'')}" style="margin-bottom:10px">
+          <label class="dk" style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)">Phone</label>
+          <input class="control" data-pf="vetPhone" value="${esc(pet.vetPhone||'')}">
+        </div>
+      </div>`;
+  } else {
+    vet = `
+      <div class="section-label">Primary Veterinarian</div>
+      <div class="card vetline">
+        <span class="vi">${I.steth}</span>
+        <span class="vbody"><span class="vname">${esc(pet.vetName||'—')}</span><span class="vsub">${esc(pet.vetClinic||'')}</span></span>
+        ${pet.vetPhone?`<a class="iconbtn sm" href="tel:${esc(pet.vetPhone)}" aria-label="Call vet">${I.phone}</a>`:''}
+      </div>`;
+  }
+
+  let footer;
+  if(editing){
+    footer = `
+      <div class="editbar">
+        <button class="btn ghost" data-act="cancelprofile">Cancel</button>
+        <button class="btn" data-act="saveprofile">${I.check}Save Changes</button>
+      </div>
+      <button class="btn danger-ghost" data-act="delpet" style="margin-top:14px">${I.trash}Remove ${esc(pet.name)}</button>`;
+  } else {
+    footer = `<button class="btn" data-act="export" style="margin-top:22px">${I.download}Download Complete Records</button>`;
+  }
+
+  return header + hero + details + vet + footer;
+}
+
+/* ==================================================
+   EMPTY STATE
+   ================================================== */
+function emptyState(icon, title, sub, action, actionLabel){
+  return `<div class="empty">
+    <div class="ei">${icon}</div>
+    <div class="et">${title}</div>
+    <div class="es">${sub}</div>
+    ${action?`<button class="btn" data-act="${action}">${I.plus}${actionLabel}</button>`:''}
+  </div>`;
+}
+
+/* ==================================================
+   VIEW: ONBOARDING (no pets yet)
+   ================================================== */
+function renderOnboarding(){
+  return `
+    <div class="pagehead">
+      <div>
+        <div class="eyebrow">Welcome to</div>
+        <div class="brand">PawCare</div>
+      </div>
+    </div>
+    <div class="empty" style="margin-top:6vh">
+      <div class="ei">${I.paw}</div>
+      <div class="et">Add your first pet</div>
+      <div class="es">Create a profile for your companion to start tracking vaccines, appointments, and health — all stored privately on this device.</div>
+      <button class="btn" data-act="addpet" data-autofocus>${I.plus}Add Pet</button>
+    </div>`;
+}
+
+/* ==================================================
+   MAIN RENDER
+   ================================================== */
+function render(){
+  if(!state.pets.length){
+    $('#content').innerHTML = renderOnboarding();
+    renderSidebar();
+    renderBottomNav();
+    $('#fab').style.display = 'none';
+    window.scrollTo(0,0);
+    return;
+  }
+  const views = {home:renderHome,vaccines:renderVaccines,calendar:renderCalendar,log:renderLog,profile:renderProfile};
+  $('#content').innerHTML = (views[state.view]||renderHome)();
+  renderSidebar();
+  renderBottomNav();
+  // FAB only on views where adding a vaccine makes sense
+  $('#fab').style.display = ['home','vaccines','calendar'].includes(state.view) ? '' : 'none';
+  window.scrollTo({top:0,behavior:'instant'in document.documentElement.style?'instant':'auto'});
+}
+
+function setView(v){
+  if(state.view==='profile' && v!=='profile'){ state.editingProfile=false; profilePhotoEdit=null; }
+  state.view = v;
+  render();
+}
+
+/* ==================================================
+   MODALS
+   ================================================== */
+let modalKeyHandler = null;
+function openModal(html, opts={}){
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="overlay ${opts.center?'center':''}" data-act="overlayclose">
+    ${opts.center?`<div class="dialog" role="dialog" aria-modal="true">${html}</div>`
+                 :`<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-grip"></div>${html}</div>`}
+  </div>`;
+  const overlay = $('.overlay', root);
+  requestAnimationFrame(()=> overlay.classList.add('show'));
+  // focus first field
+  const first = root.querySelector('input,select,textarea,button[data-autofocus]');
+  if(first && !opts.center) setTimeout(()=>first.focus(),120);
+  modalKeyHandler = (e)=>{ if(e.key==='Escape') closeModal(); };
+  document.addEventListener('keydown', modalKeyHandler);
+}
+function closeModal(){
+  const overlay = $('.overlay');
+  if(!overlay) return;
+  overlay.classList.remove('show');
+  if(modalKeyHandler){ document.removeEventListener('keydown', modalKeyHandler); modalKeyHandler=null; }
+  setTimeout(()=>{ $('#modalRoot').innerHTML=''; }, 200);
+}
+
+/* -------- Vaccine form -------- */
+function openVaccineModal(vaccine){
+  const isEdit = !!vaccine;
+  const pet = activePet() || {};
+  const v = vaccine || {name:'',dateGiven:toISO(today()),nextDueDate:'',vetName:pet.vetName||'',lot:'',notes:''};
+  const inPresets = VAX_PRESETS.some(p=>p.name===v.name);
+  const selName = inPresets ? v.name : (v.name?'Custom Vaccine':'');
+
+  const html = `
+    <div class="sheet-head">
+      <div><div class="sheet-title">${isEdit?'Edit Vaccine':'Add Vaccine'}</div>
+      <div class="sheet-sub">${isEdit?'Update this immunization record':'Create a new immunization record'}</div></div>
+      <button class="iconbtn sm" data-act="closemodal" aria-label="Close">${I.back}</button>
+    </div>
+    <div class="field">
+      <label for="vName">Vaccine Name</label>
+      <select class="control" id="vSelect">
+        <option value="" ${!selName?'selected':''} disabled>Select a vaccine…</option>
+        ${VAX_PRESETS.map(p=>`<option value="${esc(p.name)}" data-months="${p.months}" ${p.name===selName?'selected':''}>${esc(p.name)}</option>`).join('')}
+      </select>
+      <input class="control" id="vName" placeholder="Vaccine name" value="${esc(inPresets?'':v.name)}" style="margin-top:10px;display:${selName==='Custom Vaccine'?'block':'none'}">
+    </div>
+    <div class="field">
+      <label for="vGiven">Date Administered</label>
+      <div class="control-wrap"><input class="control" id="vGiven" type="date" value="${esc(v.dateGiven)}"><span class="cal-ico">${I.calendar}</span></div>
+    </div>
+    <div class="field">
+      <label for="vDue">Next Due Date</label>
+      <div class="control-wrap"><input class="control" id="vDue" type="date" value="${esc(v.nextDueDate)}"><span class="cal-ico">${I.calendar}</span></div>
+    </div>
+    <div class="field">
+      <label for="vVet">Vet / Clinic Name</label>
+      <input class="control" id="vVet" value="${esc(v.vetName)}" placeholder="Dr. name (Clinic)">
+    </div>
+    <div class="field">
+      <label for="vLot">Lot Number <span class="opt">(optional)</span></label>
+      <input class="control" id="vLot" value="${esc(v.lot||'')}" placeholder="#RAB-2026-99A">
+    </div>
+    <div class="field">
+      <label for="vNotes">Notes</label>
+      <textarea class="control" id="vNotes" placeholder="Reactions, behavior, reminders…">${esc(v.notes||'')}</textarea>
+    </div>
+    <button class="btn" data-act="savevax" data-id="${isEdit?v.id:''}">${isEdit?'Save Changes':'Save Vaccine Record'}</button>`;
+
+  openModal(html);
+
+  // wire auto due-date
+  const sel = $('#vSelect'), nameInput = $('#vName'), given = $('#vGiven'), due = $('#vDue');
+  let dueTouched = isEdit && !!v.nextDueDate;
+  due.addEventListener('input', ()=> dueTouched=true);
+  function autoDue(){
+    const opt = sel.options[sel.selectedIndex];
+    const months = opt ? parseInt(opt.dataset.months||'0',10) : 0;
+    if(months && given.value && !dueTouched){
+      due.value = toISO(addMonths(parseISO(given.value), months));
+    }
+  }
+  sel.addEventListener('change', ()=>{
+    nameInput.style.display = sel.value==='Custom Vaccine' ? 'block' : 'none';
+    if(sel.value==='Custom Vaccine') nameInput.focus();
+    dueTouched = dueTouched && !!v.nextDueDate; // allow recompute after picking new type
+    if(sel.value!=='Custom Vaccine') dueTouched=false;
+    autoDue();
+  });
+  given.addEventListener('input', autoDue);
+}
+
+function saveVaccine(id){
+  const pet = activePet();
+  const sel = $('#vSelect');
+  let name = sel.value;
+  if(name==='Custom Vaccine') name = $('#vName').value.trim();
+  const rec = {
+    name: name,
+    dateGiven: $('#vGiven').value,
+    nextDueDate: $('#vDue').value,
+    vetName: $('#vVet').value.trim(),
+    lot: $('#vLot').value.trim(),
+    notes: $('#vNotes').value.trim(),
+  };
+  if(!rec.name){ toast('Please choose a vaccine name'); return; }
+  if(!rec.dateGiven){ toast('Please set the date administered'); return; }
+  if(!rec.nextDueDate){ toast('Please set the next due date'); return; }
+
+  if(id){
+    const v = pet.vaccines.find(x=>x.id===id);
+    if(v) Object.assign(v, rec);
+  } else {
+    pet.vaccines.push({id:uid(), ...rec});
+  }
+  saveData();
+  closeModal();
+  render();
+  toast(id?'Vaccine updated':'Vaccine record saved');
+}
+
+/* -------- Pet form -------- */
+let petFormPhoto = '';
+let profilePhotoEdit = null; // null = unchanged, string = pending photo ('' removes)
+
+// Downscale + compress an uploaded image so it stays small in localStorage.
+function processImage(file, cb){
+  if(!file.type || !file.type.startsWith('image/')){ cb(null); return; }
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const MAX = 440;
+      let w = img.width, h = img.height;
+      const scale = Math.min(1, MAX/Math.max(w,h));
+      w = Math.round(w*scale); h = Math.round(h*scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      try{ cb(canvas.toDataURL('image/jpeg',0.82)); }catch(err){ cb(null); }
+    };
+    img.onerror = ()=>cb(null);
+    img.src = e.target.result;
+  };
+  reader.onerror = ()=>cb(null);
+  reader.readAsDataURL(file);
+}
+
+function updatePetPhotoPreview(){
+  const prev = $('#pPhotoPrev'), rm = $('#pPhotoRemove'), nameEl = $('#pName');
+  if(!prev) return;
+  if(petFormPhoto){
+    prev.style.backgroundImage = `url('${petFormPhoto}')`;
+    prev.textContent = '';
+    if(rm) rm.style.display = '';
+  } else {
+    prev.style.backgroundImage = '';
+    prev.textContent = ((nameEl && nameEl.value.trim()[0]) || '?').toUpperCase();
+    if(rm) rm.style.display = 'none';
+  }
+}
+
+function openPetModal(pet){
+  const isEdit = !!pet;
+  const p = pet || {name:'',species:'Dog',breed:'',sex:'Male',birthDate:'',weight:'',coatColor:'',microchipId:'',vetName:'',vetClinic:'',vetPhone:''};
+  const html = `
+    <div class="sheet-head">
+      <div><div class="sheet-title">${isEdit?'Edit Pet':'Add a Pet'}</div>
+      <div class="sheet-sub">${isEdit?'Update companion details':'Tell us about your companion'}</div></div>
+      <button class="iconbtn sm" data-act="closemodal" aria-label="Close">${I.back}</button>
+    </div>
+    <div class="photo-field">
+      <div class="photo-preview" id="pPhotoPrev"></div>
+      <div class="photo-actions">
+        <button type="button" class="btn ghost sm" id="pPhotoBtn">${I.camera}Upload photo</button>
+        <button type="button" class="photo-remove" id="pPhotoRemove">Remove photo</button>
+      </div>
+      <input type="file" id="pPhotoInput" accept="image/*" hidden>
+    </div>
+    <div class="field"><label for="pName">Name</label><input class="control" id="pName" value="${esc(p.name)}" placeholder="e.g. Meshmesh"></div>
+    <div class="field-row">
+      <div class="field"><label for="pSpecies">Species</label>
+        <select class="control" id="pSpecies">${['Dog','Cat','Rabbit','Bird','Other'].map(o=>`<option ${o===p.species?'selected':''}>${o}</option>`).join('')}</select></div>
+      <div class="field"><label for="pSex">Sex</label>
+        <select class="control" id="pSex">${['Male','Female'].map(o=>`<option ${o===p.sex?'selected':''}>${o}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label for="pBreed">Breed</label><input class="control" id="pBreed" value="${esc(p.breed)}" placeholder="e.g. Golden Retriever"></div>
+    <div class="field-row">
+      <div class="field"><label for="pBirth">Birth Date</label>
+        <div class="control-wrap"><input class="control" id="pBirth" type="date" value="${esc(p.birthDate)}"><span class="cal-ico">${I.calendar}</span></div></div>
+      <div class="field"><label for="pWeight">Weight (kg)</label><input class="control" id="pWeight" value="${esc(p.weight)}" placeholder="12"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="pCoat">Coat Color</label><input class="control" id="pCoat" value="${esc(p.coatColor||'')}" placeholder="Golden"></div>
+      <div class="field"><label for="pChip">Microchip</label><input class="control" id="pChip" value="${esc(p.microchipId||'')}" placeholder="9810223001"></div>
+    </div>
+    <div class="field"><label for="pVet">Vet Name</label><input class="control" id="pVet" value="${esc(p.vetName||'')}" placeholder="Dr. Emily Torres"></div>
+    <div class="field-row">
+      <div class="field"><label for="pClinic">Clinic</label><input class="control" id="pClinic" value="${esc(p.vetClinic||'')}" placeholder="Oakwood Animal Clinic"></div>
+      <div class="field"><label for="pPhone">Vet Phone</label><input class="control" id="pPhone" value="${esc(p.vetPhone||'')}" placeholder="+1 (555) 000-0000"></div>
+    </div>
+    <button class="btn" data-act="savepet" data-id="${isEdit?p.id:''}">${isEdit?'Save Changes':'Add Pet'}</button>`;
+  openModal(html);
+
+  petFormPhoto = p.photo || '';
+  updatePetPhotoPreview();
+  $('#pPhotoBtn').addEventListener('click', ()=> $('#pPhotoInput').click());
+  $('#pPhotoRemove').addEventListener('click', ()=>{ petFormPhoto=''; updatePetPhotoPreview(); });
+  $('#pPhotoInput').addEventListener('change', (e)=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    processImage(f, (url)=>{
+      if(!url){ toast('Could not read that image'); return; }
+      petFormPhoto = url; updatePetPhotoPreview();
+    });
+  });
+  const nm = $('#pName');
+  if(nm) nm.addEventListener('input', ()=>{ if(!petFormPhoto) updatePetPhotoPreview(); });
+}
+
+function savePet(id){
+  const rec = {
+    name:$('#pName').value.trim(), species:$('#pSpecies').value, sex:$('#pSex').value,
+    breed:$('#pBreed').value.trim(), birthDate:$('#pBirth').value, weight:$('#pWeight').value.trim(),
+    coatColor:$('#pCoat').value.trim(), microchipId:$('#pChip').value.trim(),
+    vetName:$('#pVet').value.trim(), vetClinic:$('#pClinic').value.trim(), vetPhone:$('#pPhone').value.trim(),
+    photo: petFormPhoto,
+  };
+  if(!rec.name){ toast('Please enter a name'); return; }
+  if(id){
+    const p = state.pets.find(x=>x.id===id);
+    if(p) Object.assign(p, rec);
+  } else {
+    const np = {id:uid(), ...rec, neutered:false, vaccines:[], logs:[]};
+    state.pets.push(np);
+    state.activePetId = np.id;
+    state.view='home';
+  }
+  saveData();
+  closeModal();
+  render();
+  toast(id?'Pet updated':'Pet added');
+}
+
+/* -------- Log form -------- */
+function openLogModal(){
+  const html = `
+    <div class="sheet-head">
+      <div><div class="sheet-title">Add Log Entry</div><div class="sheet-sub">Record a health event</div></div>
+      <button class="iconbtn sm" data-act="closemodal" aria-label="Close">${I.back}</button>
+    </div>
+    <div class="field"><label for="lType">Type</label>
+      <select class="control" id="lType">
+        <option value="vetvisit">Vet Visit</option>
+        <option value="weight">Weight Log</option>
+        <option value="medication">Medication</option>
+        <option value="vaccination">Vaccination Note</option>
+      </select></div>
+    <div class="field"><label for="lTitle">Title</label><input class="control" id="lTitle" placeholder="e.g. Annual Wellness Checkup"></div>
+    <div class="field"><label for="lDate">Date</label>
+      <div class="control-wrap"><input class="control" id="lDate" type="date" value="${toISO(today())}"><span class="cal-ico">${I.calendar}</span></div></div>
+    <div class="field"><label for="lNote">Notes</label><textarea class="control" id="lNote" placeholder="Details…"></textarea></div>
+    <button class="btn" data-act="savelog">Save Entry</button>`;
+  openModal(html);
+}
+function saveLog(){
+  const pet = activePet();
+  const rec = {id:uid(), type:$('#lType').value, title:$('#lTitle').value.trim(), date:$('#lDate').value, note:$('#lNote').value.trim()};
+  if(!rec.title){ toast('Please enter a title'); return; }
+  if(!rec.date){ toast('Please set a date'); return; }
+  if(!pet.logs) pet.logs=[];
+  pet.logs.push(rec);
+  saveData();
+  closeModal();
+  render();
+  toast('Log entry saved');
+}
+
+/* -------- Confirm -------- */
+function openConfirm(title, msg, confirmLabel, onYes){
+  const html = `
+    <div class="di">${I.trash}</div>
+    <div class="dt">${esc(title)}</div>
+    <div class="ds">${esc(msg)}</div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-act="closemodal">Cancel</button>
+      <button class="btn solid-danger" id="confirmYes" data-autofocus>${esc(confirmLabel)}</button>
+    </div>`;
+  openModal(html, {center:true});
+  $('#confirmYes').addEventListener('click', ()=>{ onYes(); });
+}
+
+/* ==================================================
+   EXPORT
+   ================================================== */
+function exportData(){
+  const payload = { app:'PawCare', exportedAt:new Date().toISOString(), pets:state.pets };
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pawcare-records-'+toISO(today())+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  toast('Records downloaded');
+}
+
+/* ==================================================
+   EVENT DELEGATION
+   ================================================== */
+document.addEventListener('click', (e)=>{
+  const t = e.target.closest('[data-act]');
+  if(!t) return;
+  const act = t.dataset.act;
+  const id = t.dataset.id;
+
+  switch(act){
+    case 'nav': setView(t.dataset.view); break;
+    case 'pet': state.activePetId=t.dataset.id; state.editingProfile=false; profilePhotoEdit=null; saveData(); render(); break;
+    case 'addpet': openPetModal(null); break;
+    case 'bell': toast('You\u2019re all caught up'); break;
+
+    case 'addvax': openVaccineModal(null); break;
+    case 'editvax': { const v=activePet().vaccines.find(x=>x.id===id); openVaccineModal(v); break; }
+    case 'delvax': {
+      const v=activePet().vaccines.find(x=>x.id===id);
+      openConfirm('Delete vaccine?', 'This will permanently remove the "'+(v?v.name:'')+'" record.', 'Delete', ()=>{
+        const p=activePet(); p.vaccines = p.vaccines.filter(x=>x.id!==id);
+        saveData(); closeModal(); render(); toast('Vaccine deleted');
+      });
+      break;
+    }
+    case 'savevax': saveVaccine(id); break;
+    case 'vfilter': state.vaccineFilter=t.dataset.f; render(); break;
+
+    case 'bookvet': setView('calendar'); toast('Pick a date to book a visit'); break;
+
+    case 'calnav': state.calMonth=addMonths(state.calMonth, parseInt(t.dataset.dir,10)); render(); break;
+
+    case 'lfilter': state.logFilter=t.dataset.f; render(); break;
+    case 'addlog': openLogModal(); break;
+    case 'savelog': saveLog(); break;
+
+    case 'editprofile':
+      state.editingProfile = !state.editingProfile; profilePhotoEdit=null; render(); break;
+    case 'cancelprofile': state.editingProfile=false; profilePhotoEdit=null; render(); break;
+    case 'editphoto': { const inp=$('#profilePhotoInput'); if(inp) inp.click(); break; }
+    case 'removephoto': profilePhotoEdit=''; render(); break;
+    case 'saveprofile': {
+      const pet=activePet();
+      $$('[data-pf]').forEach(inp=>{ pet[inp.dataset.pf] = inp.value; });
+      if(profilePhotoEdit!==null) pet.photo = profilePhotoEdit;
+      profilePhotoEdit=null;
+      saveData(); state.editingProfile=false; render(); toast('Profile updated'); break;
+    }
+    case 'delpet': {
+      const pet=activePet();
+      openConfirm('Remove '+pet.name+'?', 'This deletes all vaccine records and logs for '+pet.name+'.', 'Remove', ()=>{
+        state.pets = state.pets.filter(p=>p.id!==pet.id);
+        state.activePetId = state.pets[0] ? state.pets[0].id : null;
+        state.editingProfile=false; state.view='home';
+        saveData(); closeModal(); render(); toast('Pet removed');
+      });
+      break;
+    }
+    case 'savepet': savePet(id); break;
+
+    case 'export': exportData(); break;
+
+    case 'closemodal': closeModal(); break;
+    case 'overlayclose': if(e.target.classList.contains('overlay')) closeModal(); break;
+  }
+});
+
+/* Profile photo picker (outside modal) */
+document.addEventListener('change', (e)=>{
+  if(e.target && e.target.id==='profilePhotoInput'){
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    processImage(f, (url)=>{
+      if(!url){ toast('Could not read that image'); return; }
+      profilePhotoEdit = url; render();
+    });
+  }
+});
+
+/* ==================================================
+   INIT
+   ================================================== */
+loadData();
+render();
+</script>
+</body>
+</html>
