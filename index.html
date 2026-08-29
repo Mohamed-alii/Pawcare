@@ -208,7 +208,7 @@ svg{display:block}
 .tab.active{background:var(--green);border-color:var(--green);color:#fff}
 
 .vax-grid{display:flex;flex-direction:column;gap:12px}
-.vax{padding:16px 16px 6px;position:relative;transition:box-shadow var(--t),border-color var(--t)}
+.vax{padding:16px;position:relative;transition:box-shadow var(--t),border-color var(--t)}
 .vax:hover{box-shadow:var(--shadow);border-color:#d9ddd6}
 .vax-top{display:flex;align-items:center;gap:11px}
 .vax-ico{width:38px;height:38px;border-radius:11px;background:var(--green-bg);color:var(--green-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -226,14 +226,12 @@ svg{display:block}
 .vrow .rv{font-weight:600}
 .vrow .rv.amber{color:var(--amber-ink)}
 .vrow .rv.red{color:var(--red-ink)}
-.vax-notes{font-size:13px;color:var(--muted);padding:2px 0 12px;border-top:1px dashed var(--border);margin-top:2px;padding-top:10px}
-.vax-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px;opacity:0;transform:translateY(-2px);transition:opacity var(--t),transform var(--t)}
-.vax:hover .vax-actions,.vax:focus-within .vax-actions{opacity:1;transform:translateY(0)}
-.mini{width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all var(--t)}
+.vax-notes{font-size:13px;color:var(--muted);border-top:1px dashed var(--border);margin-top:12px;padding-top:10px}
+.vax-foot{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.mini{width:36px;height:36px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all var(--t)}
 .mini:hover{color:var(--ink);border-color:#cfd3cc}
 .mini.danger:hover{color:var(--red-ink);border-color:#eecbc9;background:var(--red-bg)}
 .mini svg{width:16px;height:16px}
-@media (hover:none){.vax-actions{opacity:1;transform:none}}
 
 /* ==================================================
    FLOATING ACTION BUTTON
@@ -524,7 +522,7 @@ function fmt(iso){ const d=parseISO(iso); if(!d) return '—'; return MON[d.getM
 
 function calcStatus(v){
   const due = parseISO(v.nextDueDate);
-  if(!due) return {key:'green',label:'Current',days:999};
+  if(!due) return {key:'green',label:'Recorded',days:Infinity};
   const days = diffDays(due, today());
   if(days < 0)  return {key:'red',   label:'Overdue',  days};
   if(days <= 30) return {key:'amber', label:'Due Soon', days};
@@ -795,7 +793,7 @@ function renderVaccines(){
         <div class="page-title">Vaccine Records</div>
         <div class="page-sub">${esc(pet.name)}'s immunization history</div>
       </div>
-      <button class="iconbtn" data-act="bell" aria-label="Filter options">${I.sliders}</button>
+      <button class="iconbtn solid" data-act="addvax" aria-label="Add vaccine">${I.plus}</button>
     </div>`;
 
   const tabs = `
@@ -819,11 +817,7 @@ function renderVaccines(){
 function vaxCard(v){
   const st = calcStatus(v);
   return `
-  <article class="card vax" tabindex="0">
-    <div class="vax-actions">
-      <button class="mini" data-act="editvax" data-id="${v.id}" aria-label="Edit ${esc(v.name)}">${I.edit}</button>
-      <button class="mini danger" data-act="delvax" data-id="${v.id}" aria-label="Delete ${esc(v.name)}">${I.trash}</button>
-    </div>
+  <article class="card vax">
     <div class="vax-top">
       <span class="vax-ico ${st.key}">${I.syringe}</span>
       <span class="vax-name">${esc(v.name)}</span>
@@ -831,10 +825,14 @@ function vaxCard(v){
     </div>
     <div class="vax-rows">
       <div class="vrow"><span class="rk">Administered</span><span class="rv">${fmt(v.dateGiven)}</span></div>
-      <div class="vrow"><span class="rk">Next due</span><span class="rv ${st.key!=='green'?st.key:''}">${fmt(v.nextDueDate)}</span></div>
+      <div class="vrow"><span class="rk">Next due</span><span class="rv ${st.key!=='green'?st.key:''}">${v.nextDueDate?fmt(v.nextDueDate):'Not scheduled'}</span></div>
       <div class="vrow"><span class="rk">Administering vet</span><span class="rv">${esc(v.vetName||'—')}</span></div>
     </div>
     ${v.notes?`<div class="vax-notes">${esc(v.notes)}</div>`:''}
+    <div class="vax-foot">
+      <button class="mini" data-act="editvax" data-id="${v.id}" aria-label="Edit ${esc(v.name)}">${I.edit}</button>
+      <button class="mini danger" data-act="delvax" data-id="${v.id}" aria-label="Delete ${esc(v.name)}">${I.trash}</button>
+    </div>
   </article>`;
 }
 
@@ -1193,7 +1191,7 @@ function openVaccineModal(vaccine){
       <div class="control-wrap"><input class="control" id="vGiven" type="date" value="${esc(v.dateGiven)}"><span class="cal-ico">${I.calendar}</span></div>
     </div>
     <div class="field">
-      <label for="vDue">Next Due Date</label>
+      <label for="vDue">Next Due Date <span class="opt">(optional)</span></label>
       <div class="control-wrap"><input class="control" id="vDue" type="date" value="${esc(v.nextDueDate)}"><span class="cal-ico">${I.calendar}</span></div>
     </div>
     <div class="field">
@@ -1248,7 +1246,6 @@ function saveVaccine(id){
   };
   if(!rec.name){ toast('Please choose a vaccine name'); return; }
   if(!rec.dateGiven){ toast('Please set the date administered'); return; }
-  if(!rec.nextDueDate){ toast('Please set the next due date'); return; }
 
   if(id){
     const v = pet.vaccines.find(x=>x.id===id);
